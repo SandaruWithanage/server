@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  role      String   // 'ADMIN' or 'CUSTOMER' -- simplified enum
+  name      String?
+  createdAt DateTime @default(now())
+
+  jobs      Job[]
+}
+
+model Job {
+  id              Int      @id @default(autoincrement())
+  jobId           String   @unique @default(uuid()) // Friendly ID
+  pickupLocation  String
+  destination     String
+  status          String   @default("PENDING") // PENDING, ACCEPTED, DECLINED, COMPLETED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id])
+  
+  loads           Load[]
+  transportUnit   TransportUnit?
+}
+
+model Load {
+  id          Int    @id @default(autoincrement())
+  loadId      String @unique @default(uuid())
+  description String
+  weight      Float?
+  
+  jobId       Int
+  job         Job    @relation(fields: [jobId], references: [id])
+}
+
+model TransportUnit {
+  id               Int    @id @default(autoincrement())
+  driverName       String
+  assistantName    String?
+  lorryDetails     String
+  containerDetails String
+  
+  jobId            Int    @unique
+  job              Job    @relation(fields: [jobId], references: [id])
+}
+
+model Product {
+  id          Int    @id @default(autoincrement())
+  name        String
+  description String
+  price       Float?
+}
